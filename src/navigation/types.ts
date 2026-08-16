@@ -1,0 +1,13 @@
+import type { NavigatorScreenParams } from '@react-navigation/native';
+
+export type DrawerParamList = {
+  Main: NavigatorScreenParams<TabParamList> | undefined;
+};
+
+export type TabParamList = {
+  Doviz: undefined;
+  Altin: undefined;
+  Converter: undefined;
+  History: undefined;
+  ProfitLoss: undefined;
+};

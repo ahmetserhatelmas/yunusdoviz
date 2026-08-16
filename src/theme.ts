@@ -1,0 +1,33 @@
+export const colors = {
+  navy: '#FFDE00',
+  navyDeep: '#F5C400',
+  navyMid: '#FFE44D',
+  headerStart: '#FFDE00',
+  headerEnd: '#FFD400',
+  accent: '#E6C200',
+  teal: '#C9A200',
+  gold: '#111111',
+  onBrand: '#111111',
+  up: '#1B9E4B',
+  down: '#D32F2F',
+  greenBtn: '#43A047',
+  highlight: '#FFF6B0',
+  highlightText: '#111111',
+  bg: '#FFFFFF',
+  listHeader: '#FFF8D6',
+  border: '#E5E7EB',
+  text: '#1F2937',
+  textSecondary: '#6B7280',
+  muted: '#9CA3AF',
+  tabInactive: '#9CA3AF',
+  white: '#FFFFFF',
+  overlay: 'rgba(17, 17, 17, 0.45)',
+};
+
+export const spacing = {
+  xs: 6,
+  sm: 10,
+  md: 16,
+  lg: 20,
+  xl: 28,
+};
