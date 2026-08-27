@@ -7,6 +7,7 @@ import { Text } from 'react-native';
 
 import { ConverterScreen } from '../screens/ConverterScreen';
 import { HistoryScreen } from '../screens/HistoryScreen';
+import { LegalNoticeScreen } from '../screens/LegalNoticeScreen';
 import { ProfitLossScreen } from '../screens/ProfitLossScreen';
 import { RatesScreen } from '../screens/RatesScreen';
 import { colors } from '../theme';
@@ -127,6 +128,7 @@ export function RootNavigator() {
         }}
       >
         <Drawer.Screen name="Main" component={MainTabs} options={{ title: 'Ana Sayfa' }} />
+        <Drawer.Screen name="Legal" component={LegalNoticeScreen} options={{ title: 'Yasal Uyarı' }} />
       </Drawer.Navigator>
     </NavigationContainer>
   );

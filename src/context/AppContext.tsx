@@ -8,6 +8,7 @@ import React, {
   useState,
 } from 'react';
 
+import { fetchLiveSnapshot } from '../api/live';
 import { fetchMarket } from '../api/rates';
 import type { Instrument, MarketSnapshot, PortfolioItem, PriceAlarm } from '../types';
 
@@ -70,35 +71,53 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     await AsyncStorage.setItem(key, JSON.stringify(value));
   }, []);
 
-  const refresh = useCallback(async () => {
-    try {
-      setError(null);
-      const data = await fetchMarket();
+  const applySnapshot = useCallback(
+    (data: MarketSnapshot) => {
       setSnapshot(data);
+      setError(null);
+      setLoading(false);
       setAlarms((prev) => {
+        let changed = false;
         const next = prev.map((alarm) => {
           if (!alarm.enabled || alarm.triggered) return alarm;
           const inst = data.instruments.find((i) => i.id === alarm.instrumentId);
           if (!inst) return alarm;
           const hit =
             alarm.direction === 'above' ? inst.sell >= alarm.price : inst.sell <= alarm.price;
-          return hit ? { ...alarm, triggered: true } : alarm;
+          if (!hit) return alarm;
+          changed = true;
+          return { ...alarm, triggered: true };
         });
+        if (!changed) return prev;
         void persist(ALARMS_KEY, next);
         return next;
       });
+    },
+    [persist],
+  );
+
+  const refresh = useCallback(async () => {
+    try {
+      setError(null);
+      const live = await fetchLiveSnapshot();
+      if (live) {
+        applySnapshot(live);
+        return;
+      }
+      const data = await fetchMarket();
+      applySnapshot(data);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Kurlar alınamadı');
     } finally {
       setLoading(false);
     }
-  }, [persist]);
+  }, [applySnapshot]);
 
   useEffect(() => {
     void refresh();
     const timer = setInterval(() => {
       void refresh();
-    }, 30000);
+    }, 2000);
     return () => clearInterval(timer);
   }, [refresh]);
 

@@ -59,7 +59,7 @@ export async function fetchHistoricalMarket(iso: string): Promise<{ usedDate: st
     let sell = 0;
     if (item.id === 'USDTRY') sell = usd.try ?? 0;
     else if (item.id === 'EURUSD') sell = usd.eur ? 1 / usd.eur : 0;
-    else if (item.id === 'JPYTRY') sell = tryPer(usd, 'jpy') * 100;
+    else if (item.id === 'JPYTRY') sell = tryPer(usd, 'jpy');
     else if (item.apiKey) sell = tryPer(usd, item.apiKey.toLowerCase());
     const { buy } = pair(sell);
     if (!sell) continue;

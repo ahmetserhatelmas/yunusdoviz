@@ -20,7 +20,7 @@ export const CURRENCY_CATALOG: CatalogItem[] = [
   { id: 'AUDTRY', apiKey: 'AUD', code: 'AUDTRY', name: 'Avustralya Doları', type: 'currency', decimals: 3, converterCode: 'AUD' },
   { id: 'CADTRY', apiKey: 'CAD', code: 'CADTRY', name: 'Kanada Doları', type: 'currency', decimals: 3, converterCode: 'CAD' },
   { id: 'SARTRY', apiKey: 'SAR', code: 'SARTRY', name: 'Suudi Arabistan Riyali', type: 'currency', decimals: 3, converterCode: 'SAR' },
-  { id: 'JPYTRY', apiKey: 'JPY', code: 'JPYTRY', name: 'Japon Yeni (100)', type: 'currency', decimals: 3, converterCode: 'JPY', ticker: true },
+  { id: 'JPYTRY', apiKey: 'JPY', code: 'JPYTRY', name: 'Japon Yeni', type: 'currency', decimals: 4, converterCode: 'JPY', ticker: true },
   { id: 'AEDTRY', apiKey: 'AED', code: 'AEDTRY', name: 'BAE Dirhemi', type: 'currency', decimals: 3, converterCode: 'AED' },
   { id: 'NOKTRY', apiKey: 'NOK', code: 'NOKTRY', name: 'Norveç Kronu', type: 'currency', decimals: 3, converterCode: 'NOK' },
   { id: 'SEKTRY', apiKey: 'SEK', code: 'SEKTRY', name: 'İsveç Kronu', type: 'currency', decimals: 3, converterCode: 'SEK' },

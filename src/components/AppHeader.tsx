@@ -10,11 +10,18 @@ import { colors } from '../theme';
 type Props = {
   title?: string;
   brand?: boolean;
+  showBack?: boolean;
   rightIcon?: keyof typeof Ionicons.glyphMap;
   onRightPress?: () => void;
 };
 
-export function AppHeader({ title, brand = false, rightIcon = 'notifications-outline', onRightPress }: Props) {
+export function AppHeader({
+  title,
+  brand = false,
+  showBack = false,
+  rightIcon = 'notifications-outline',
+  onRightPress,
+}: Props) {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
 
@@ -27,11 +34,17 @@ export function AppHeader({ title, brand = false, rightIcon = 'notifications-out
     >
       <View style={styles.row}>
         <TouchableOpacity
-          onPress={() => navigation.dispatch(DrawerActions.openDrawer())}
+          onPress={() => {
+            if (showBack && navigation.canGoBack()) {
+              navigation.goBack();
+              return;
+            }
+            navigation.dispatch(DrawerActions.openDrawer());
+          }}
           hitSlop={12}
-          accessibilityLabel="Menü"
+          accessibilityLabel={showBack ? 'Geri' : 'Menü'}
         >
-          <Ionicons name="menu" size={26} color={colors.onBrand} />
+          <Ionicons name={showBack ? 'arrow-back' : 'menu'} size={26} color={colors.onBrand} />
         </TouchableOpacity>
 
         {brand ? (

@@ -15,6 +15,7 @@ import {
 } from 'react-native';
 
 import { AppHeader } from '../components/AppHeader';
+import { DataDisclaimer } from '../components/DataDisclaimer';
 import { ListHeader } from '../components/ListHeader';
 import { RateRow } from '../components/RateRow';
 import { TickerCard } from '../components/TickerCard';
@@ -95,6 +96,7 @@ export function RatesScreen({ filter }: Props) {
           data={list}
           keyExtractor={(item) => item.id}
           renderItem={({ item }) => <RateRow item={item} />}
+          ListFooterComponent={DataDisclaimer}
           refreshControl={
             <RefreshControl refreshing={loading} onRefresh={() => void refresh()} tintColor={colors.accent} />
           }

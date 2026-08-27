@@ -2,6 +2,7 @@ import type { NavigatorScreenParams } from '@react-navigation/native';
 
 export type DrawerParamList = {
   Main: NavigatorScreenParams<TabParamList> | undefined;
+  Legal: undefined;
 };
 
 export type TabParamList = {

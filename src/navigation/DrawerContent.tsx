@@ -5,16 +5,16 @@ import React from 'react';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { DISCLAIMER } from '../components/DataDisclaimer';
 import { colors } from '../theme';
-import type { TabParamList } from './types';
+import type { DrawerParamList, TabParamList } from './types';
 
 type TabKey = keyof TabParamList;
 
 type MenuItem = {
   label: string;
   icon: { set: 'ion' | 'mci'; name: string };
-  tab: TabKey;
-};
+} & ({ tab: TabKey } | { drawer: keyof DrawerParamList });
 
 const ITEMS: MenuItem[] = [
   { label: 'Döviz', icon: { set: 'mci', name: 'currency-usd' }, tab: 'Doviz' },
@@ -22,6 +22,7 @@ const ITEMS: MenuItem[] = [
   { label: 'Döviz / Altın Çevirici', icon: { set: 'ion', name: 'swap-horizontal' }, tab: 'Converter' },
   { label: 'Geçmiş Kurlar', icon: { set: 'ion', name: 'calendar-outline' }, tab: 'History' },
   { label: 'Kar / Zarar Hesaplama', icon: { set: 'ion', name: 'calculator-outline' }, tab: 'ProfitLoss' },
+  { label: 'Yasal Uyarı', icon: { set: 'ion', name: 'document-text-outline' }, drawer: 'Legal' },
 ];
 
 function currentTab(state: DrawerContentComponentProps['state']): TabKey {
@@ -50,6 +51,10 @@ export function DrawerContent(props: DrawerContentComponentProps) {
   const tab = currentTab(props.state);
 
   const go = (item: MenuItem) => {
+    if ('drawer' in item) {
+      props.navigation.navigate(item.drawer);
+      return;
+    }
     props.navigation.navigate('Main', { screen: item.tab });
   };
 
@@ -64,12 +69,20 @@ export function DrawerContent(props: DrawerContentComponentProps) {
         <Text style={styles.tag}>Güncel kur · Çeviri · Portföy</Text>
       </View>
       {ITEMS.map((item, index) => {
-        const active = currentDrawer === 'Main' && tab === item.tab;
+        const active =
+          'drawer' in item
+            ? currentDrawer === item.drawer
+            : currentDrawer === 'Main' && tab === item.tab;
         const color = active ? colors.navy : colors.textSecondary;
         return (
           <TouchableOpacity
             key={item.label}
-            style={[styles.item, index < 3 && styles.itemLine, active && styles.itemOn]}
+            style={[
+              styles.item,
+              index < 3 && styles.itemLine,
+              'drawer' in item && styles.itemTop,
+              active && styles.itemOn,
+            ]}
             onPress={() => go(item)}
           >
             <MenuIcon icon={item.icon} color={color} />
@@ -79,7 +92,8 @@ export function DrawerContent(props: DrawerContentComponentProps) {
       })}
       <View style={styles.footer}>
         <Text style={styles.footerText}>Yunus Döviz</Text>
-        <Text style={styles.footerSub}>Kurlar 30 saniyede bir güncellenir.</Text>
+        <Text style={styles.footerSub}>Kurlar datshop.com.tr canlı yayınından saniyelik güncellenir.</Text>
+        <Text style={styles.footerLegal}>{DISCLAIMER}</Text>
       </View>
     </DrawerContentScrollView>
   );
@@ -108,10 +122,16 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: colors.border,
   },
+  itemTop: {
+    marginTop: 8,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.border,
+  },
   itemOn: { backgroundColor: colors.listHeader },
   label: { fontSize: 15, color: colors.text, fontWeight: '600' },
   labelOn: { color: colors.navy, fontWeight: '800' },
   footer: { marginTop: 24, paddingHorizontal: 20 },
   footerText: { color: colors.textSecondary, fontWeight: '700', fontSize: 12 },
   footerSub: { color: colors.muted, marginTop: 4, fontSize: 11 },
+  footerLegal: { color: colors.muted, marginTop: 8, fontSize: 10, lineHeight: 15 },
 });
