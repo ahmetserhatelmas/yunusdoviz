@@ -49,6 +49,10 @@ export function AlarmsScreen() {
           <View style={styles.empty}>
             <Ionicons name="notifications-outline" size={36} color={colors.muted} />
             <Text style={styles.emptyText}>Henüz alarm yok.</Text>
+            <Text style={styles.emptyHint}>
+              Hedef fiyatı kaydedince izin isteyeceğiz. Kur hedefe gelince bildirim gider (uygulama
+              açık veya arkadayken).
+            </Text>
           </View>
         ) : (
           alarms.map((alarm) => {
@@ -137,6 +141,13 @@ const styles = StyleSheet.create({
   bannerText: { color: colors.white, fontWeight: '700' },
   empty: { alignItems: 'center', paddingTop: 48, gap: 8 },
   emptyText: { color: colors.textSecondary },
+  emptyHint: {
+    color: colors.muted,
+    fontSize: 12,
+    textAlign: 'center',
+    paddingHorizontal: 24,
+    lineHeight: 18,
+  },
   card: {
     borderWidth: 1,
     borderColor: colors.border,

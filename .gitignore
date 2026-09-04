@@ -33,6 +33,8 @@ yarn-error.*
 # local env files
 .env*.local
 server/.env
+server/push-tokens.json
+server/install-on-droplet.sh
 
 # typescript
 *.tsbuildinfo

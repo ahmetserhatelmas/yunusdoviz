@@ -5,6 +5,7 @@ import { NavigationContainer } from '@react-navigation/native';
 import React from 'react';
 import { Text } from 'react-native';
 
+import { AlarmsScreen } from '../screens/AlarmsScreen';
 import { ConverterScreen } from '../screens/ConverterScreen';
 import { HistoryScreen } from '../screens/HistoryScreen';
 import { LegalNoticeScreen } from '../screens/LegalNoticeScreen';
@@ -128,6 +129,7 @@ export function RootNavigator() {
         }}
       >
         <Drawer.Screen name="Main" component={MainTabs} options={{ title: 'Ana Sayfa' }} />
+        <Drawer.Screen name="Alarms" component={AlarmsScreen} options={{ title: 'Kur Alarmı' }} />
         <Drawer.Screen name="Legal" component={LegalNoticeScreen} options={{ title: 'Yasal Uyarı' }} />
       </Drawer.Navigator>
     </NavigationContainer>

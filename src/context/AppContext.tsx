@@ -10,6 +10,7 @@ import React, {
 
 import { fetchLiveSnapshot } from '../api/live';
 import { fetchMarket } from '../api/rates';
+import { ensureAlarmPermission, notifyAlarmHit } from '../notifications/alarms';
 import type { Instrument, MarketSnapshot, PortfolioItem, PriceAlarm } from '../types';
 
 const FAVORITES_KEY = 'yunus.favorites';
@@ -86,6 +87,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             alarm.direction === 'above' ? inst.sell >= alarm.price : inst.sell <= alarm.price;
           if (!hit) return alarm;
           changed = true;
+          void notifyAlarmHit({
+            id: alarm.id,
+            code: inst.code,
+            direction: alarm.direction,
+            target: alarm.price,
+            sell: inst.sell,
+          });
           return { ...alarm, triggered: true };
         });
         if (!changed) return prev;
@@ -159,6 +167,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const addAlarm = useCallback(
     (item: Omit<PriceAlarm, 'id' | 'triggered'>) => {
+      void ensureAlarmPermission();
       setAlarms((prev) => {
         const next = [...prev, { ...item, id: uid(), triggered: false }];
         void persist(ALARMS_KEY, next);

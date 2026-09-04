@@ -1,0 +1,71 @@
+@import 'tailwindcss';
+
+html,
+body {
+  margin: 0;
+  background: #f6f6f4;
+  color: #111;
+  font-family: -apple-system, system-ui, sans-serif;
+}
+
+main {
+  max-width: 420px;
+  margin: 40px auto;
+  padding: 0 16px;
+}
+
+h1 {
+  font-size: 1.6rem;
+  margin: 0 0 8px;
+}
+
+p {
+  margin: 0 0 20px;
+  color: #444;
+}
+
+label {
+  display: block;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+input,
+textarea {
+  width: 100%;
+  padding: 10px;
+  margin: 6px 0 14px;
+  box-sizing: border-box;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font: inherit;
+}
+
+button {
+  width: 100%;
+  padding: 12px;
+  background: #111;
+  color: #ffde00;
+  border: 0;
+  border-radius: 6px;
+  font-weight: 800;
+  font-size: 1rem;
+}
+
+button:disabled {
+  opacity: 0.65;
+}
+
+.ok,
+.err {
+  margin-top: 16px;
+  font-weight: 600;
+}
+
+.ok {
+  color: #0a7a32;
+}
+
+.err {
+  color: #b42318;
+}

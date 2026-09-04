@@ -14,8 +14,12 @@ import {
   View,
 } from 'react-native';
 
+import { useNavigation } from '@react-navigation/native';
+import type { DrawerNavigationProp } from '@react-navigation/drawer';
+
 import { AppHeader } from '../components/AppHeader';
 import { DataDisclaimer } from '../components/DataDisclaimer';
+import type { DrawerParamList } from '../navigation/types';
 import { ListHeader } from '../components/ListHeader';
 import { RateRow } from '../components/RateRow';
 import { TickerCard } from '../components/TickerCard';
@@ -33,6 +37,7 @@ type Props = {
 };
 
 export function RatesScreen({ filter }: Props) {
+  const navigation = useNavigation<DrawerNavigationProp<DrawerParamList>>();
   const { instruments, loading, error, refresh, favorites, toggleFavorite } = useApp();
   const [sortKey, setSortKey] = useState<SortKey>('popularity');
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -64,7 +69,7 @@ export function RatesScreen({ filter }: Props) {
 
   return (
     <View style={styles.screen}>
-      <AppHeader brand />
+      <AppHeader brand onRightPress={() => navigation.navigate('Alarms')} />
       <LinearGradient colors={[colors.headerStart, colors.headerEnd]} style={styles.tickerWrap}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.ticker}>
           {tickerItems.map((item) => (

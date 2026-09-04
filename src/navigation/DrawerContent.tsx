@@ -22,6 +22,7 @@ const ITEMS: MenuItem[] = [
   { label: 'Döviz / Altın Çevirici', icon: { set: 'ion', name: 'swap-horizontal' }, tab: 'Converter' },
   { label: 'Geçmiş Kurlar', icon: { set: 'ion', name: 'calendar-outline' }, tab: 'History' },
   { label: 'Kar / Zarar Hesaplama', icon: { set: 'ion', name: 'calculator-outline' }, tab: 'ProfitLoss' },
+  { label: 'Kur Alarmı', icon: { set: 'ion', name: 'notifications-outline' }, drawer: 'Alarms' },
   { label: 'Yasal Uyarı', icon: { set: 'ion', name: 'document-text-outline' }, drawer: 'Legal' },
 ];
 

@@ -2,8 +2,11 @@ import http from 'node:http';
 import { io as ioClient } from 'socket.io-client';
 import { Server } from 'socket.io';
 
+import { addToken, broadcast, DUYURU_HTML, tokenCount } from './push.js';
+
 const DATSHOP_URL = process.env.DATSHOP_URL || 'https://sse.datshop.com.tr';
 const DATSHOP_KEY = process.env.DATSHOP_KEY || '';
+const BROADCAST_SECRET = process.env.BROADCAST_SECRET || '';
 const PORT = Number(process.env.PORT || 8080);
 const BUY_DISCOUNT = Number(process.env.BUY_DISCOUNT || 0.15);
 
@@ -196,15 +199,102 @@ upstream.on('connect_error', (err) => {
   console.log('datshop error', err.message);
 });
 
+function readBody(req) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    req.on('data', (chunk) => {
+      chunks.push(chunk);
+      if (chunks.reduce((n, c) => n + c.length, 0) > 200_000) {
+        req.destroy();
+        reject(new Error('too large'));
+      }
+    });
+    req.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
+    req.on('error', reject);
+  });
+}
+
+function parseFields(req, raw) {
+  const type = String(req.headers['content-type'] || '');
+  if (type.includes('application/json')) {
+    try {
+      return JSON.parse(raw || '{}');
+    } catch {
+      return {};
+    }
+  }
+  return Object.fromEntries(new URLSearchParams(raw));
+}
+
 const server = http.createServer((req, res) => {
-  if (req.url === '/health') {
-    res.writeHead(200, { 'content-type': 'application/json', 'access-control-allow-origin': '*' });
-    res.end(JSON.stringify({ ok: true, datshop: datshopOk, count: snapshot.instruments.length }));
+  const path = new URL(req.url || '/', 'http://127.0.0.1').pathname;
+  res.setHeader('access-control-allow-origin', '*');
+  res.setHeader('access-control-allow-headers', 'content-type');
+  res.setHeader('access-control-allow-methods', 'GET,POST,OPTIONS');
+
+  if (req.method === 'OPTIONS') {
+    res.writeHead(204);
+    res.end();
     return;
   }
-  if (req.url === '/snapshot') {
-    res.writeHead(200, { 'content-type': 'application/json', 'access-control-allow-origin': '*' });
+
+  if (path === '/health') {
+    res.writeHead(200, { 'content-type': 'application/json' });
+    res.end(JSON.stringify({ ok: true, datshop: datshopOk, count: snapshot.instruments.length, devices: tokenCount() }));
+    return;
+  }
+  if (path === '/snapshot') {
+    res.writeHead(200, { 'content-type': 'application/json' });
     res.end(JSON.stringify(snapshot));
+    return;
+  }
+  if (path === '/push-token' && req.method === 'POST') {
+    void readBody(req).then((raw) => {
+      const body = parseFields(req, raw);
+      const ok = addToken(body.token);
+      res.writeHead(ok ? 200 : 400, { 'content-type': 'application/json' });
+      res.end(JSON.stringify({ ok }));
+    });
+    return;
+  }
+  if (path === '/duyuru' && req.method === 'GET') {
+    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+    res.end(DUYURU_HTML);
+    return;
+  }
+  if (path === '/duyuru' && req.method === 'POST') {
+    void readBody(req).then(async (raw) => {
+      const body = parseFields(req, raw);
+      const type = String(req.headers['content-type'] || '');
+      const accept = String(req.headers.accept || '');
+      const asJson = type.includes('application/json') || accept.includes('application/json');
+      const send = (status, payload) => {
+        if (asJson) {
+          res.writeHead(status, { 'content-type': 'application/json' });
+          res.end(JSON.stringify(payload));
+          return;
+        }
+        if (status === 200) {
+          res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+          res.end(
+            `<p>Gönderildi: ${payload.sent} cihaz.</p><p><a href="/duyuru">Yeni duyuru</a></p>`,
+          );
+          return;
+        }
+        res.writeHead(status, { 'content-type': 'text/plain; charset=utf-8' });
+        res.end(payload.error || 'Hata');
+      };
+      if (!BROADCAST_SECRET || body.secret !== BROADCAST_SECRET) {
+        send(401, { ok: false, error: 'Şifre yanlış' });
+        return;
+      }
+      if (!body.body) {
+        send(400, { ok: false, error: 'Metin gerekli' });
+        return;
+      }
+      const result = await broadcast({ title: body.title, body: body.body });
+      send(200, { ok: true, sent: result.sent });
+    });
     return;
   }
   res.writeHead(404);
