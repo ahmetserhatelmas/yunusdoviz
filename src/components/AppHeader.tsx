@@ -1,10 +1,13 @@
 import { Ionicons } from '@expo/vector-icons';
-import { DrawerActions, useNavigation } from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { LinearGradient } from 'expo-linear-gradient';
 import React from 'react';
 import { Image, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useMenu } from '../navigation/MenuDrawer';
+import type { DrawerParamList } from '../navigation/types';
 import { colors } from '../theme';
 
 type Props = {
@@ -23,7 +26,8 @@ export function AppHeader({
   onRightPress,
 }: Props) {
   const insets = useSafeAreaInsets();
-  const navigation = useNavigation();
+  const navigation = useNavigation<NativeStackNavigationProp<DrawerParamList>>();
+  const { openMenu } = useMenu();
 
   return (
     <LinearGradient
@@ -39,12 +43,12 @@ export function AppHeader({
               navigation.goBack();
               return;
             }
-            navigation.dispatch(DrawerActions.openDrawer());
+            openMenu();
           }}
           hitSlop={12}
           accessibilityLabel={showBack ? 'Geri' : 'Menü'}
         >
-          <Ionicons name={showBack ? 'arrow-back' : 'menu'} size={26} color={colors.onBrand} />
+          <Ionicons name={showBack ? 'arrow-back' : 'menu'} size={26} color={colors.onHeader} />
         </TouchableOpacity>
 
         {brand ? (
@@ -60,7 +64,7 @@ export function AppHeader({
 
         {onRightPress ? (
           <TouchableOpacity onPress={onRightPress} hitSlop={12}>
-            <Ionicons name={rightIcon} size={22} color={colors.onBrand} />
+            <Ionicons name={rightIcon} size={22} color={colors.onHeader} />
           </TouchableOpacity>
         ) : (
           <View style={styles.side} />
@@ -95,7 +99,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
   },
   brandText: {
-    color: colors.onBrand,
+    color: colors.onHeader,
     fontSize: 22,
     letterSpacing: 2,
     fontWeight: '600',
@@ -104,7 +108,7 @@ const styles = StyleSheet.create({
   title: {
     flex: 1,
     textAlign: 'center',
-    color: colors.onBrand,
+    color: colors.onHeader,
     fontSize: 17,
     fontWeight: '700',
     marginHorizontal: 10,

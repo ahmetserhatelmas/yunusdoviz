@@ -1,14 +1,13 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useNavigation } from '@react-navigation/native';
-import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import React, { useMemo, useState } from 'react';
 import {
+  InputAccessoryView,
+  Keyboard,
   KeyboardAvoidingView,
   Modal,
   Platform,
   Pressable,
   ScrollView,
-  Share,
   StyleSheet,
   Text,
   TextInput,
@@ -20,10 +19,11 @@ import { convertAmount } from '../api/rates';
 import { AppHeader } from '../components/AppHeader';
 import { SegmentedControl } from '../components/SegmentedControl';
 import { useApp } from '../context/AppContext';
-import type { TabParamList } from '../navigation/types';
 import { colors } from '../theme';
 import type { Instrument } from '../types';
 import { formatNumber, parseLocaleNumber } from '../utils/format';
+
+const ACCESSORY_ID = 'converterAmount';
 
 type Mode = 'DÖVİZ' | 'ALTIN';
 
@@ -34,7 +34,6 @@ function unitLabel(id: string, instruments: Instrument[]): { code: string; name:
 }
 
 export function ConverterScreen() {
-  const navigation = useNavigation<BottomTabNavigationProp<TabParamList>>();
   const { instruments } = useApp();
   const [mode, setMode] = useState<Mode>('DÖVİZ');
   const [fromId, setFromId] = useState('USDTRY');
@@ -77,11 +76,6 @@ export function ConverterScreen() {
     setAmount('1');
   };
 
-  const share = async () => {
-    const text = `Yunus Döviz\n${amount} ${fromMeta.code} = ${formatNumber(result, 2)} ${toMeta.code}\nKur: ${formatNumber(rate, 4)}`;
-    await Share.share({ message: text }).catch(() => undefined);
-  };
-
   const pickerItems = useMemo(() => {
     const extras = [{ id: 'TRY', code: 'TRY', name: 'Türk Lirası' }];
     return [...extras, ...options.map((i) => ({ id: i.id, code: i.code, name: i.name }))];
@@ -89,15 +83,12 @@ export function ConverterScreen() {
 
   return (
     <View style={styles.screen}>
-      <AppHeader
-        title="Çevirici"
-        rightIcon="share-outline"
-        onRightPress={() => void share()}
-      />
+      <AppHeader title="Çevirici" />
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
+        <Pressable style={styles.flex} onPress={Keyboard.dismiss}>
         <SegmentedControl options={['DÖVİZ', 'ALTIN']} value={mode} onChange={onModeChange} />
 
         <View style={styles.pair}>
@@ -127,6 +118,9 @@ export function ConverterScreen() {
               value={amount}
               onChangeText={setAmount}
               keyboardType="decimal-pad"
+              inputAccessoryViewID={Platform.OS === 'ios' ? ACCESSORY_ID : undefined}
+              returnKeyType="done"
+              onSubmitEditing={Keyboard.dismiss}
               style={styles.input}
             />
             <Text style={styles.boxLabel}>{fromMeta.code === 'TRY' ? 'TRY' : fromMeta.code.replace('TRY', '') || fromMeta.code}</Text>
@@ -137,14 +131,18 @@ export function ConverterScreen() {
           </View>
         </View>
 
-        <TouchableOpacity
-          style={styles.more}
-          onPress={() => navigation.navigate('ProfitLoss')}
-        >
-          <Ionicons name="calculator-outline" size={18} color={colors.accent} />
-          <Text style={styles.moreText}>Kar / Zarar Hesaplama</Text>
-        </TouchableOpacity>
+        </Pressable>
       </KeyboardAvoidingView>
+
+      {Platform.OS === 'ios' ? (
+        <InputAccessoryView nativeID={ACCESSORY_ID}>
+          <View style={styles.accessory}>
+            <TouchableOpacity onPress={Keyboard.dismiss} hitSlop={12}>
+              <Text style={styles.accessoryDone}>Tamam</Text>
+            </TouchableOpacity>
+          </View>
+        </InputAccessoryView>
+      ) : null}
 
       <Modal visible={picker !== null} transparent animationType="fade" onRequestClose={() => setPicker(null)}>
         <Pressable style={styles.overlay} onPress={() => setPicker(null)}>
@@ -229,14 +227,15 @@ const styles = StyleSheet.create({
   },
   result: { fontSize: 24, fontWeight: '800', color: colors.text, textAlign: 'center' },
   boxLabel: { marginTop: 6, color: colors.textSecondary, fontWeight: '700' },
-  more: {
-    marginTop: 28,
-    alignSelf: 'center',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
+  accessory: {
+    backgroundColor: colors.bg,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.border,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    alignItems: 'flex-end',
   },
-  moreText: { color: colors.accent, fontWeight: '700' },
+  accessoryDone: { color: colors.accent, fontWeight: '800', fontSize: 16 },
   overlay: { flex: 1, backgroundColor: colors.overlay, justifyContent: 'flex-end' },
   sheet: {
     backgroundColor: colors.bg,

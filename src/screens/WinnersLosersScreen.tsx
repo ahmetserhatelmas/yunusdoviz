@@ -1,4 +1,3 @@
-import { DrawerActions, useNavigation } from '@react-navigation/native';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
@@ -21,7 +20,6 @@ const FRAMES: { label: string; value: Timeframe }[] = [
 ];
 
 export function WinnersLosersScreen() {
-  const navigation = useNavigation();
   const { instruments } = useApp();
   const [tab, setTab] = useState('KAZANANLAR');
   const [frame, setFrame] = useState<Timeframe>('1w');
@@ -61,10 +59,7 @@ export function WinnersLosersScreen() {
 
   return (
     <View style={styles.screen}>
-      <AppHeader
-        title="Kazananlar Kaybedenler"
-        onRightPress={() => navigation.dispatch(DrawerActions.jumpTo('Alarms'))}
-      />
+      <AppHeader title="Kazananlar Kaybedenler" />
       <SegmentedControl options={['KAZANANLAR', 'KAYBEDENLER']} value={tab} onChange={setTab} />
       <View style={styles.frames}>
         {FRAMES.map((f) => {

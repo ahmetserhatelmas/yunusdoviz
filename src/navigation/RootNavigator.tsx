@@ -1,22 +1,24 @@
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { createDrawerNavigator } from '@react-navigation/drawer';
-import { NavigationContainer } from '@react-navigation/native';
+import { createNavigationContainerRef, NavigationContainer } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import React from 'react';
 import { Text } from 'react-native';
 
-import { AlarmsScreen } from '../screens/AlarmsScreen';
+import { BranchesScreen } from '../screens/BranchesScreen';
 import { ConverterScreen } from '../screens/ConverterScreen';
 import { HistoryScreen } from '../screens/HistoryScreen';
 import { LegalNoticeScreen } from '../screens/LegalNoticeScreen';
 import { ProfitLossScreen } from '../screens/ProfitLossScreen';
 import { RatesScreen } from '../screens/RatesScreen';
 import { colors } from '../theme';
-import { DrawerContent } from './DrawerContent';
+import { MenuProvider } from './MenuDrawer';
 import type { DrawerParamList, TabParamList } from './types';
 
+const navigationRef = createNavigationContainerRef<DrawerParamList>();
+
 const Tab = createBottomTabNavigator<TabParamList>();
-const Drawer = createDrawerNavigator<DrawerParamList>();
+const Stack = createNativeStackNavigator<DrawerParamList>();
 
 function DovizScreen() {
   return <RatesScreen filter="currency-cross" />;
@@ -119,19 +121,25 @@ function MainTabs() {
 
 export function RootNavigator() {
   return (
-    <NavigationContainer>
-      <Drawer.Navigator
-        drawerContent={(props) => <DrawerContent {...props} />}
-        screenOptions={{
-          headerShown: false,
-          drawerType: 'front',
-          overlayColor: colors.overlay,
-        }}
-      >
-        <Drawer.Screen name="Main" component={MainTabs} options={{ title: 'Ana Sayfa' }} />
-        <Drawer.Screen name="Alarms" component={AlarmsScreen} options={{ title: 'Kur Alarmı' }} />
-        <Drawer.Screen name="Legal" component={LegalNoticeScreen} options={{ title: 'Yasal Uyarı' }} />
-      </Drawer.Navigator>
-    </NavigationContainer>
+    <MenuProvider
+      onSelectTab={(tab) => {
+        if (navigationRef.isReady()) {
+          navigationRef.navigate('Main', { screen: tab });
+        }
+      }}
+      onOpenScreen={(screen) => {
+        if (navigationRef.isReady()) {
+          navigationRef.navigate(screen);
+        }
+      }}
+    >
+      <NavigationContainer ref={navigationRef}>
+        <Stack.Navigator screenOptions={{ headerShown: false }}>
+          <Stack.Screen name="Main" component={MainTabs} />
+          <Stack.Screen name="Legal" component={LegalNoticeScreen} />
+          <Stack.Screen name="Branches" component={BranchesScreen} />
+        </Stack.Navigator>
+      </NavigationContainer>
+    </MenuProvider>
   );
 }

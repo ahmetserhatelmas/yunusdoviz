@@ -27,7 +27,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: colors.listHeader,
     paddingHorizontal: 16,
-    paddingVertical: 8,
+    paddingVertical: 10,
   },
   unit: {
     flex: 1.3,
@@ -36,14 +36,14 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   label: {
-    fontSize: 12,
+    fontSize: 13,
     color: colors.textSecondary,
     fontWeight: '600',
   },
   col: {
     flex: 0.9,
     textAlign: 'right',
-    fontSize: 12,
+    fontSize: 13,
     color: colors.textSecondary,
     fontWeight: '600',
   },

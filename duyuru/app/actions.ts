@@ -1,25 +1,54 @@
 'use server';
 
-export type SendState = { ok: boolean; message: string } | null;
+import { cookies } from 'next/headers';
+import { redirect } from 'next/navigation';
 
-export async function sendDuyuru(
-  _prev: SendState,
+import { cookieOptions, hasSession, sameSecret, SESSION_COOKIE, sessionToken } from './session';
+
+export type FormState = { ok: boolean; message: string } | null;
+
+export async function login(
+  _prev: FormState,
   formData: FormData,
-): Promise<NonNullable<SendState>> {
+): Promise<NonNullable<FormState>> {
   const secret = String(formData.get('secret') ?? '');
-  const title = String(formData.get('title') ?? '').slice(0, 80);
-  const body = String(formData.get('body') ?? '').slice(0, 240);
-
   const expected = process.env.BROADCAST_SECRET ?? '';
-  if (!expected || secret !== expected) {
+  if (!sameSecret(secret, expected)) {
     return { ok: false, message: 'Şifre yanlış' };
   }
-  if (!body.trim()) {
+
+  const store = await cookies();
+  store.set(SESSION_COOKIE, sessionToken(expected), cookieOptions());
+  redirect('/');
+}
+
+export async function logout() {
+  const store = await cookies();
+  store.delete(SESSION_COOKIE);
+  redirect('/');
+}
+
+export async function sendDuyuru(
+  _prev: FormState,
+  formData: FormData,
+): Promise<NonNullable<FormState>> {
+  if (!(await hasSession())) {
+    return { ok: false, message: 'Oturum yok. Tekrar giriş yap.' };
+  }
+
+  const title = String(formData.get('title') ?? '').trim().slice(0, 80);
+  const body = String(formData.get('body') ?? '').trim().slice(0, 240);
+  const secret = process.env.BROADCAST_SECRET ?? '';
+
+  if (!title) {
+    return { ok: false, message: 'Başlık zorunlu' };
+  }
+  if (!body) {
     return { ok: false, message: 'Metin gerekli' };
   }
 
   const droplet = (process.env.DROPLET_URL ?? '').replace(/\/$/, '');
-  if (!droplet) {
+  if (!droplet || !secret) {
     return { ok: false, message: 'Sunucu adresi eksik' };
   }
 

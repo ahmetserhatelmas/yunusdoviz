@@ -35,7 +35,7 @@ export function AlarmsScreen() {
 
   return (
     <View style={styles.screen}>
-      <AppHeader title="Kur Alarmı" rightIcon="add" onRightPress={() => setOpen(true)} />
+      <AppHeader title="Kur Alarmı" showBack rightIcon="add" onRightPress={() => setOpen(true)} />
       <ScrollView contentContainerStyle={styles.body}>
         {triggeredAlarms.length > 0 ? (
           <TouchableOpacity style={styles.banner} onPress={clearTriggered}>

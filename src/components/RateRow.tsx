@@ -11,18 +11,20 @@ export function RateRow({ item }: { item: Instrument }) {
   return (
     <View style={styles.row}>
       <View style={styles.left}>
-        <Text style={styles.code}>{item.code}</Text>
+        <View style={styles.codeRow}>
+          <Text style={styles.code}>{item.code}</Text>
+          <View style={styles.timeRow}>
+            <Ionicons name="time-outline" size={13} color={colors.muted} />
+            <Text style={styles.time}>{item.updatedAt}</Text>
+          </View>
+        </View>
         <Text style={styles.name} numberOfLines={1}>
           {item.name}
         </Text>
-        <View style={styles.timeRow}>
-          <Ionicons name="time-outline" size={12} color={colors.muted} />
-          <Text style={styles.time}>{item.updatedAt}</Text>
-        </View>
       </View>
-      <Text style={styles.price}>{formatNumber(item.buy, item.decimals)}</Text>
+      <Text style={styles.buy}>{formatNumber(item.buy, item.decimals)}</Text>
       <View style={styles.right}>
-        <Text style={styles.price}>{formatNumber(item.sell, item.decimals)}</Text>
+        <Text style={styles.sell}>{formatNumber(item.sell, item.decimals)}</Text>
         <Text style={[styles.change, { color: up ? colors.up : colors.down }]}>
           {formatPercent(item.change)}
         </Text>
@@ -34,9 +36,9 @@ export function RateRow({ item }: { item: Instrument }) {
 const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingVertical: 16,
     borderBottomWidth: 2,
     borderBottomColor: colors.navy,
     backgroundColor: colors.bg,
@@ -44,31 +46,43 @@ const styles = StyleSheet.create({
   left: {
     flex: 1.3,
   },
+  codeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
   code: {
-    fontSize: 15,
+    fontSize: 18,
+    lineHeight: 22,
     fontWeight: '800',
     color: colors.text,
   },
   name: {
-    marginTop: 1,
-    fontSize: 12,
+    marginTop: 2,
+    fontSize: 13,
     color: colors.textSecondary,
   },
   timeRow: {
-    marginTop: 4,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: 3,
   },
   time: {
-    fontSize: 11,
+    fontSize: 12,
     color: colors.muted,
   },
-  price: {
+  buy: {
     flex: 0.9,
     textAlign: 'right',
-    fontSize: 15,
-    fontWeight: '700',
+    fontSize: 18,
+    lineHeight: 22,
+    fontWeight: '800',
+    color: colors.text,
+  },
+  sell: {
+    fontSize: 18,
+    lineHeight: 22,
+    fontWeight: '800',
     color: colors.text,
   },
   right: {
@@ -77,7 +91,7 @@ const styles = StyleSheet.create({
   },
   change: {
     marginTop: 3,
-    fontSize: 12,
-    fontWeight: '600',
+    fontSize: 13,
+    fontWeight: '700',
   },
 });
