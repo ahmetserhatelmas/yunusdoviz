@@ -62,8 +62,12 @@ export function AppHeader({
           </Text>
         )}
 
-        {onRightPress ? (
-          <TouchableOpacity onPress={onRightPress} hitSlop={12}>
+        {onRightPress || !showBack ? (
+          <TouchableOpacity
+            onPress={onRightPress ?? (() => navigation.navigate('Alarms'))}
+            hitSlop={12}
+            accessibilityLabel={onRightPress ? undefined : 'Kur alarmı'}
+          >
             <Ionicons name={rightIcon} size={22} color={colors.onHeader} />
           </TouchableOpacity>
         ) : (

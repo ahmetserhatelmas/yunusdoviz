@@ -8,15 +8,18 @@ import { colors } from '../theme';
 const BRANCHES = [
   {
     name: 'Avsallar Şubesi',
-    contact: 'Emrullah Nergiz',
-    phone: '0544 514 0907',
-    tel: '05445140907',
+    people: [
+      { contact: 'Yunus Nergiz', phone: '0532 446 9873', tel: '05324469873' },
+      { contact: 'Muhammed Said Nergiz', phone: '0552 201 9356', tel: '05522019356' },
+      { contact: 'Emrullah Nergiz', phone: '0544 514 0907', tel: '05445140907' },
+    ],
   },
   {
     name: 'Side Kumköy Şubesi',
-    contact: 'Harun Yahya Nergiz',
-    phone: '0537 829 0356',
-    tel: '05378290356',
+    people: [
+      { contact: 'Abdülbaki Nergiz', phone: '0552 320 6164', tel: '05523206164' },
+      { contact: 'Harun Yahya Nergiz', phone: '0537 829 0356', tel: '05378290356' },
+    ],
   },
 ];
 
@@ -39,26 +42,29 @@ export function BranchesScreen() {
         <Text style={styles.lead}>İletişim</Text>
         {BRANCHES.map((branch) => (
           <View key={branch.name} style={styles.card}>
-            <View style={styles.iconWrap}>
-              <Ionicons name="location-outline" size={22} color={colors.onBrand} />
-            </View>
-            <View style={styles.texts}>
+            <View style={styles.branchHead}>
+              <View style={styles.iconWrap}>
+                <Ionicons name="location-outline" size={22} color={colors.onBrand} />
+              </View>
               <Text style={styles.name}>{branch.name}</Text>
-              <Text style={styles.contact}>{branch.contact}</Text>
-              <TouchableOpacity
-                onPress={() => void call(branch.tel)}
-                hitSlop={8}
-              >
-                <Text style={styles.phone}>{branch.phone}</Text>
-              </TouchableOpacity>
             </View>
-            <TouchableOpacity
-              style={styles.call}
-              onPress={() => void call(branch.tel)}
-              accessibilityLabel={`${branch.name} ara`}
-            >
-              <Ionicons name="call-outline" size={20} color={colors.onHeader} />
-            </TouchableOpacity>
+            {branch.people.map((person) => (
+              <View key={person.tel} style={styles.person}>
+                <View style={styles.texts}>
+                  <Text style={styles.contact}>{person.contact}</Text>
+                  <TouchableOpacity onPress={() => void call(person.tel)} hitSlop={8}>
+                    <Text style={styles.phone}>{person.phone}</Text>
+                  </TouchableOpacity>
+                </View>
+                <TouchableOpacity
+                  style={styles.call}
+                  onPress={() => void call(person.tel)}
+                  accessibilityLabel={`${person.contact} ara`}
+                >
+                  <Ionicons name="call-outline" size={20} color={colors.onHeader} />
+                </TouchableOpacity>
+              </View>
+            ))}
           </View>
         ))}
       </ScrollView>
@@ -71,14 +77,17 @@ const styles = StyleSheet.create({
   body: { padding: 16, paddingBottom: 40 },
   lead: { color: colors.textSecondary, marginBottom: 12, fontWeight: '600' },
   card: {
-    flexDirection: 'row',
-    alignItems: 'center',
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: 12,
     padding: 14,
     marginBottom: 10,
+  },
+  branchHead: {
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 12,
+    marginBottom: 8,
   },
   iconWrap: {
     width: 42,
@@ -89,9 +98,18 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   texts: { flex: 1 },
-  name: { fontWeight: '800', color: colors.text, fontSize: 15 },
-  contact: { color: colors.textSecondary, marginTop: 3, fontSize: 13 },
-  phone: { color: colors.up, marginTop: 6, fontSize: 15, fontWeight: '700' },
+  name: { fontWeight: '800', color: colors.text, fontSize: 15, flex: 1 },
+  person: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingTop: 10,
+    marginTop: 10,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.border,
+    gap: 12,
+  },
+  contact: { color: colors.text, fontSize: 14, fontWeight: '700' },
+  phone: { color: colors.up, marginTop: 4, fontSize: 15, fontWeight: '700' },
   call: {
     width: 40,
     height: 40,

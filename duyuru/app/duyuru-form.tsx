@@ -2,7 +2,7 @@
 
 import { useActionState } from 'react';
 
-import { logout, sendDuyuru, type FormState } from './actions';
+import { sendDuyuru, type FormState } from './actions';
 
 const initial: FormState = null;
 
@@ -31,12 +31,6 @@ export function DuyuruForm() {
             {state.message}
           </p>
         ) : null}
-      </form>
-
-      <form action={logout}>
-        <button type="submit" className="ghost">
-          Çıkış
-        </button>
       </form>
     </>
   );

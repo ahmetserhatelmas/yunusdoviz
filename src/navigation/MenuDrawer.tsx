@@ -113,10 +113,10 @@ export function MenuProvider({ onSelectTab, onOpenScreen, children }: Props) {
     <MenuContext.Provider value={value}>
       {children}
       <Modal visible={open} transparent animationType="none" onRequestClose={closeMenu} statusBarTranslucent>
-        <View style={styles.modal}>
-          <Animated.View style={[styles.dim, { opacity: fade }]}>
-            <Pressable style={StyleSheet.absoluteFill} onPress={closeMenu} />
-          </Animated.View>
+        <View style={styles.modal} pointerEvents="box-none">
+          <Pressable style={StyleSheet.absoluteFill} onPress={closeMenu}>
+            <Animated.View pointerEvents="none" style={[styles.dim, { opacity: fade }]} />
+          </Pressable>
           <Animated.View
             style={[
               styles.panel,
@@ -128,6 +128,11 @@ export function MenuProvider({ onSelectTab, onOpenScreen, children }: Props) {
               },
             ]}
           >
+            <View style={styles.closeRow}>
+              <TouchableOpacity onPress={closeMenu} hitSlop={12} accessibilityLabel="Menüyü kapat">
+                <Ionicons name="close" size={28} color={colors.text} />
+              </TouchableOpacity>
+            </View>
             <ScrollView contentContainerStyle={styles.body}>
               <View style={styles.brand}>
                 <Image source={require('../../assets/icon.png')} style={styles.logo} />
@@ -185,6 +190,11 @@ const styles = StyleSheet.create({
     shadowRadius: 12,
     shadowOffset: { width: 4, height: 0 },
     elevation: 8,
+  },
+  closeRow: {
+    alignItems: 'flex-start',
+    paddingHorizontal: 16,
+    paddingBottom: 4,
   },
   body: { paddingBottom: 24 },
   brand: {

@@ -2,13 +2,13 @@ import http from 'node:http';
 import { io as ioClient } from 'socket.io-client';
 import { Server } from 'socket.io';
 
-import { addToken, broadcast, DUYURU_HTML, tokenCount } from './push.js';
+import { getDiscount, setDiscount } from './discount.js';
+import { addToken, broadcast, DUYURU_HTML, recordPushAttempt, tokenCount } from './push.js';
 
 const DATSHOP_URL = process.env.DATSHOP_URL || 'https://sse.datshop.com.tr';
 const DATSHOP_KEY = process.env.DATSHOP_KEY || '';
 const BROADCAST_SECRET = process.env.BROADCAST_SECRET || '';
 const PORT = Number(process.env.PORT || 8080);
-const BUY_DISCOUNT = Number(process.env.BUY_DISCOUNT || 0.15);
 
 const RULES = {
   USDTRY: { symbol: 'USDTRY' },
@@ -137,7 +137,7 @@ function mapTicks(raw) {
       close *= rule.karat / 24;
     }
     if (!rule.skipDiscount && META[id]?.type !== 'cross') {
-      buy = Math.max(0, buy - BUY_DISCOUNT);
+      buy = Math.max(0, buy - getDiscount());
     }
     const updatedAt = hhmm(tick.timestamp);
     if (updatedAt) latest = updatedAt;
@@ -171,6 +171,17 @@ function apply(raw) {
   const next = mapTicks(raw);
   if (!next.instruments.length) return;
   snapshot = next;
+  io.emit('snapshot', snapshot);
+}
+
+function applyDiscountDelta(prev, next) {
+  const delta = next - prev;
+  if (!delta || !snapshot.instruments.length) return;
+  for (const inst of snapshot.instruments) {
+    const rule = RULES[inst.id];
+    if (!rule || rule.skipDiscount || inst.type === 'cross') continue;
+    inst.buy = Math.max(0, inst.buy - delta);
+  }
   io.emit('snapshot', snapshot);
 }
 
@@ -240,7 +251,15 @@ const server = http.createServer((req, res) => {
 
   if (path === '/health') {
     res.writeHead(200, { 'content-type': 'application/json' });
-    res.end(JSON.stringify({ ok: true, datshop: datshopOk, count: snapshot.instruments.length, devices: tokenCount() }));
+    res.end(
+      JSON.stringify({
+        ok: true,
+        datshop: datshopOk,
+        count: snapshot.instruments.length,
+        devices: tokenCount(),
+        discount: getDiscount(),
+      }),
+    );
     return;
   }
   if (path === '/snapshot') {
@@ -251,9 +270,36 @@ const server = http.createServer((req, res) => {
   if (path === '/push-token' && req.method === 'POST') {
     void readBody(req).then((raw) => {
       const body = parseFields(req, raw);
+      recordPushAttempt(body);
       const ok = addToken(body.token);
       res.writeHead(ok ? 200 : 400, { 'content-type': 'application/json' });
       res.end(JSON.stringify({ ok }));
+    });
+    return;
+  }
+  if (path === '/discount' && req.method === 'GET') {
+    res.writeHead(200, { 'content-type': 'application/json' });
+    res.end(JSON.stringify({ ok: true, discount: getDiscount() }));
+    return;
+  }
+  if (path === '/discount' && req.method === 'POST') {
+    void readBody(req).then((raw) => {
+      const body = parseFields(req, raw);
+      if (!BROADCAST_SECRET || body.secret !== BROADCAST_SECRET) {
+        res.writeHead(401, { 'content-type': 'application/json' });
+        res.end(JSON.stringify({ ok: false, error: 'Şifre yanlış' }));
+        return;
+      }
+      const prev = getDiscount();
+      const next = setDiscount(body.discount);
+      if (next === null) {
+        res.writeHead(400, { 'content-type': 'application/json' });
+        res.end(JSON.stringify({ ok: false, error: '0 ile 5 arası bir sayı yaz' }));
+        return;
+      }
+      applyDiscountDelta(prev, next);
+      res.writeHead(200, { 'content-type': 'application/json' });
+      res.end(JSON.stringify({ ok: true, discount: next }));
     });
     return;
   }
@@ -277,7 +323,11 @@ const server = http.createServer((req, res) => {
         if (status === 200) {
           res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
           res.end(
-            `<p>Gönderildi: ${payload.sent} cihaz.</p><p><a href="/duyuru">Yeni duyuru</a></p>`,
+            `<p>Gönderildi: ${payload.sent} cihaz. Expo kabul: ${payload.delivered ?? 0}. Hata: ${payload.failed ?? 0}.</p>${
+              payload.errors?.length
+                ? `<p>${payload.errors.join(', ')}</p>`
+                : ''
+            }<p><a href="/duyuru">Yeni duyuru</a></p>`,
           );
           return;
         }
@@ -293,7 +343,13 @@ const server = http.createServer((req, res) => {
         return;
       }
       const result = await broadcast({ title: body.title, body: body.body });
-      send(200, { ok: true, sent: result.sent });
+      send(200, {
+        ok: true,
+        sent: result.sent,
+        delivered: result.ok,
+        failed: result.failed,
+        errors: result.errors,
+      });
     });
     return;
   }

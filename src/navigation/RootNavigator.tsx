@@ -5,6 +5,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import React from 'react';
 import { Text } from 'react-native';
 
+import { AlarmsScreen } from '../screens/AlarmsScreen';
 import { BranchesScreen } from '../screens/BranchesScreen';
 import { ConverterScreen } from '../screens/ConverterScreen';
 import { HistoryScreen } from '../screens/HistoryScreen';
@@ -138,6 +139,7 @@ export function RootNavigator() {
           <Stack.Screen name="Main" component={MainTabs} />
           <Stack.Screen name="Legal" component={LegalNoticeScreen} />
           <Stack.Screen name="Branches" component={BranchesScreen} />
+          <Stack.Screen name="Alarms" component={AlarmsScreen} />
         </Stack.Navigator>
       </NavigationContainer>
     </MenuProvider>

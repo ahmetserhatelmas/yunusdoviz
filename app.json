@@ -2,7 +2,7 @@
   "expo": {
     "name": "Yunus Döviz",
     "slug": "yunusdoviz",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -15,6 +15,9 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.nergiz.yunusdoviz",
       "buildNumber": "2",
+      "entitlements": {
+        "aps-environment": "production"
+      },
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "NSAppTransportSecurity": {
@@ -41,7 +44,13 @@
     "plugins": [
       "expo-sharing",
       "expo-font",
-      "@react-native-community/datetimepicker"
+      "@react-native-community/datetimepicker",
+      [
+        "expo-notifications",
+        {
+          "color": "#FFDE00"
+        }
+      ]
     ],
     "extra": {
       "eas": {

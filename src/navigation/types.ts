@@ -4,6 +4,7 @@ export type DrawerParamList = {
   Main: NavigatorScreenParams<TabParamList> | undefined;
   Legal: undefined;
   Branches: undefined;
+  Alarms: undefined;
 };
 
 export type TabParamList = {

@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const TOKEN_FILE = path.join(path.dirname(fileURLToPath(import.meta.url)), 'push-tokens.json');
+const LAST_PUSH_FILE = path.join(path.dirname(fileURLToPath(import.meta.url)), 'last-push.json');
 const EXPO_PUSH = 'https://exp.host/--/api/v2/push/send';
 
 function loadTokens() {
@@ -18,6 +19,17 @@ function saveTokens(tokens) {
   fs.writeFileSync(TOKEN_FILE, JSON.stringify([...new Set(tokens)], null, 2));
 }
 
+export function recordPushAttempt(body) {
+  try {
+    fs.writeFileSync(
+      LAST_PUSH_FILE,
+      JSON.stringify({ at: new Date().toISOString(), body }, null, 2),
+    );
+  } catch {
+    // ignore
+  }
+}
+
 export function addToken(token) {
   if (!token || typeof token !== 'string' || !token.startsWith('ExponentPushToken[')) {
     return false;
@@ -25,8 +37,8 @@ export function addToken(token) {
   const tokens = loadTokens();
   if (!tokens.includes(token)) {
     tokens.push(token);
-    saveTokens(tokens);
   }
+  saveTokens(tokens);
   return true;
 }
 
@@ -34,16 +46,26 @@ export function tokenCount() {
   return loadTokens().length;
 }
 
+function ticketItems(json) {
+  const data = json?.data;
+  if (Array.isArray(data)) return data;
+  if (data && typeof data === 'object') return [data];
+  return [];
+}
+
 export async function broadcast({ title, body }) {
   const tokens = loadTokens();
-  if (!tokens.length) return { sent: 0, tickets: [] };
+  if (!tokens.length) return { sent: 0, ok: 0, failed: 0, errors: [] };
   const messages = tokens.map((to) => ({
     to,
     title: String(title || 'Yunus Döviz').slice(0, 80),
     body: String(body || '').slice(0, 240),
     sound: 'default',
+    priority: 'high',
   }));
-  const tickets = [];
+  const errors = [];
+  let ok = 0;
+  const stale = new Set();
   for (let i = 0; i < messages.length; i += 100) {
     const chunk = messages.slice(i, i + 100);
     const res = await fetch(EXPO_PUSH, {
@@ -52,9 +74,32 @@ export async function broadcast({ title, body }) {
       body: JSON.stringify(chunk),
     });
     const json = await res.json().catch(() => ({}));
-    tickets.push(json);
+    if (!res.ok && json?.errors) {
+      for (const err of json.errors) {
+        errors.push(err.message || 'Expo hatası');
+      }
+    }
+    ticketItems(json).forEach((ticket, index) => {
+      if (ticket.status === 'ok') {
+        ok += 1;
+        return;
+      }
+      const code = ticket.details?.error || ticket.message || 'error';
+      errors.push(code);
+      if (code === 'DeviceNotRegistered') {
+        stale.add(chunk[index]?.to);
+      }
+    });
   }
-  return { sent: tokens.length, tickets };
+  if (stale.size) {
+    saveTokens(tokens.filter((token) => !stale.has(token)));
+  }
+  return {
+    sent: tokens.length,
+    ok,
+    failed: tokens.length - ok,
+    errors: [...new Set(errors)],
+  };
 }
 
 export const DUYURU_HTML = `<!DOCTYPE html>

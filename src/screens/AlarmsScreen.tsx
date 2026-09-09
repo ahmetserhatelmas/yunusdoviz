@@ -1,7 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
 import React, { useState } from 'react';
 import {
+  InputAccessoryView,
+  Keyboard,
+  KeyboardAvoidingView,
   Modal,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -10,6 +14,8 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+
+const ACCESSORY_ID = 'alarmPrice';
 
 import { AppHeader } from '../components/AppHeader';
 import { useApp } from '../context/AppContext';
@@ -78,8 +84,18 @@ export function AlarmsScreen() {
       </ScrollView>
 
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
-        <Pressable style={styles.overlay} onPress={() => setOpen(false)}>
-          <Pressable style={styles.sheet}>
+        <KeyboardAvoidingView
+          style={styles.overlayFlex}
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        >
+        <Pressable
+          style={styles.overlay}
+          onPress={() => {
+            Keyboard.dismiss();
+            setOpen(false);
+          }}
+        >
+          <Pressable style={styles.sheet} onPress={(e) => e.stopPropagation()}>
             <Text style={styles.sheetTitle}>Yeni alarm</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chips}>
               {instruments
@@ -116,6 +132,8 @@ export function AlarmsScreen() {
               value={price}
               onChangeText={setPrice}
               keyboardType="decimal-pad"
+              autoFocus
+              inputAccessoryViewID={Platform.OS === 'ios' ? ACCESSORY_ID : undefined}
               style={styles.field}
               placeholderTextColor={colors.muted}
             />
@@ -124,6 +142,16 @@ export function AlarmsScreen() {
             </TouchableOpacity>
           </Pressable>
         </Pressable>
+        </KeyboardAvoidingView>
+        {Platform.OS === 'ios' ? (
+          <InputAccessoryView nativeID={ACCESSORY_ID}>
+            <View style={styles.accessory}>
+              <TouchableOpacity onPress={Keyboard.dismiss} hitSlop={12}>
+                <Text style={styles.accessoryDone}>Tamam</Text>
+              </TouchableOpacity>
+            </View>
+          </InputAccessoryView>
+        ) : null}
       </Modal>
     </View>
   );
@@ -162,13 +190,14 @@ const styles = StyleSheet.create({
   code: { fontWeight: '800', color: colors.text },
   meta: { color: colors.textSecondary, marginTop: 4, fontSize: 12 },
   now: { color: colors.navy, marginTop: 4, fontWeight: '700', fontSize: 12 },
+  overlayFlex: { flex: 1 },
   overlay: { flex: 1, backgroundColor: colors.overlay, justifyContent: 'flex-end' },
   sheet: {
     backgroundColor: colors.bg,
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,
     padding: 16,
-    paddingBottom: 32,
+    paddingBottom: 24,
   },
   sheetTitle: { fontWeight: '800', fontSize: 16, marginBottom: 12, color: colors.text },
   chips: { marginBottom: 12, flexGrow: 0 },
@@ -196,12 +225,25 @@ const styles = StyleSheet.create({
   dirText: { fontWeight: '700', color: colors.text, fontSize: 12 },
   dirTextOn: { color: colors.white },
   field: {
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-    paddingVertical: 10,
-    fontSize: 16,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 12,
+    fontSize: 22,
+    fontWeight: '800',
     color: colors.text,
+    backgroundColor: colors.listHeader,
   },
+  accessory: {
+    backgroundColor: colors.bg,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.border,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    alignItems: 'flex-end',
+  },
+  accessoryDone: { color: colors.accent, fontWeight: '800', fontSize: 16 },
   save: {
     marginTop: 16,
     backgroundColor: colors.greenBtn,
